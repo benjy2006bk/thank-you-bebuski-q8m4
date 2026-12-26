@@ -274,6 +274,21 @@ footer{padding-block:2rem 3rem;text-align:center;color:var(--dim);font-size:.9re
 #film .endcard p{font:400 clamp(1.1rem,4vw,1.4rem)/1.6 var(--body);color:var(--ink);margin:0}
 #film .endcard button{justify-self:center;margin-top:.8rem;padding:.8rem 1.8rem;border:1px solid var(--gold);border-radius:99px;background:none;color:var(--gold);font:inherit;letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;cursor:pointer}
 .reduce #film .fg img{animation:none}
+
+.lights{overflow-x:auto;overflow-y:hidden;padding:1rem 0 3rem;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;background:radial-gradient(ellipse at 50% 0,rgba(142,31,59,.25),transparent 70%)}
+.lights::-webkit-scrollbar{display:none}
+.lt{display:inline-block;min-width:100%;padding:0 6vw}
+.lrow{display:flex;white-space:nowrap;margin-bottom:.4rem}
+.cell{position:relative;flex:0 0 200px;height:300px;scroll-snap-align:center}
+.cell .wire{position:absolute;left:0;top:0;width:200px;height:60px;overflow:visible}
+.cell .bulb{position:absolute;left:-5px;top:3px;width:10px;height:14px;border-radius:50% 50% 45% 45%;background:var(--glow);box-shadow:0 0 14px 5px rgba(255,217,174,.7);animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.55}}
+.cell figure{position:absolute;left:25px;top:30px;width:150px;margin:0;padding:8px 8px 10px;background:#f7ece6;border-radius:3px;box-shadow:0 14px 30px rgba(0,0,0,.55);transform-origin:50% 0;animation:sway 6s ease-in-out infinite;cursor:pointer;white-space:normal}
+@keyframes sway{0%,100%{transform:rotate(calc(var(--rot) * -1))}50%{transform:rotate(var(--rot))}}
+.cell figure .pin{position:absolute;left:50%;top:-6px;width:10px;height:22px;margin-left:-5px;background:#c79b66;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.cell figure img{display:block;width:100%;height:170px;object-fit:cover;border-radius:2px}
+.cell figure figcaption{margin-top:.5rem;color:#4a2530;font:400 .72rem/1.25 var(--body);font-style:italic;text-align:center;min-height:2.4em}
+.reduce .cell figure,.reduce .cell .bulb{animation:none}
 </style>
 
 <div class="glow" aria-hidden="true"></div>
@@ -360,14 +375,12 @@ footer{padding-block:2rem 3rem;text-align:center;color:var(--dim);font-size:.9re
 
   <!-- gallery -->
   <section class="gal">
-    <div class="wide">
-      <div class="head">
-        <span class="label">What I keep</span>
-        <h2>Us, one frame at a time</h2>
-        <p>Tap any picture to hold it a little closer.</p>
-      </div>
-      <div class="mason" id="mason"></div>
+    <div class="head wide" style="text-align:center">
+      <span class="label">What I keep</span>
+      <h2>Our memories, hung in light</h2>
+      <p>Slide sideways. Tap any picture to hold it closer.</p>
     </div>
+    <div class="lights" id="lights" tabindex="0" aria-label="Photo garlands"><div class="lt" id="lt"></div></div>
   </section>
 
   <!-- finale -->
@@ -440,7 +453,16 @@ L.innerHTML=html;
 
 var ORDER=['p43','p60','p58','p59','p57','p56','p55','p54','p45','p46','p47','p48','p49','p52','p53','p05','p02','p08','p07','p13','p09','p11','p03','p10','p15','p16','p14','p17','p12','p28','p24','p21','p25','p27','p23','p19','p18','p20','p22','p26','p04','p01','p06','p30','p33','p34','p36','p29','p31','p32','p35','p37','p38','p39','p40','p41','p42'];
 var ROT=[-1.6,1.2,-.8,1.8,-1.2,.9,-1.9,1.4];
-$('#mason').innerHTML=ORDER.map(function(id,i){return '<figure data-i="'+i+'" style="--r:'+ROT[i%ROT.length]+'deg"><img src="'+P(id)+'" alt="'+esc(CAP[id])+'" loading="lazy"><figcaption>'+esc(CAP[id])+'</figcaption></figure>'}).join('');
+(function(){
+  var rows=[[],[],[]];ORDER.forEach(function(id,i){rows[i%3].push([id,i])});
+  var SW=['-2.2','1.6','-1.2','2.4','-1.8','1.1'];
+  $('#lt').innerHTML=rows.map(function(r,ri){
+    return '<div class="lrow" style="padding-left:'+(ri*62)+'px">'+r.map(function(x,k){
+      var id=x[0],i=x[1],d=((k*7+ri*3)%9)*.45;
+      return '<div class="cell"><svg class="wire" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q100 52 200 8" fill="none" stroke="#b98d5a" stroke-width="1.6"/></svg><i class="bulb" style="animation-delay:'+(d/2)+'s"></i><figure data-i="'+i+'" style="--rot:'+SW[(k+ri)%6]+'deg;animation-delay:-'+d+'s"><span class="pin"></span><img src="'+P(id)+'" alt="'+esc(CAP[id])+'" loading="lazy"><figcaption>'+esc(CAP[id])+'</figcaption></figure></div>';
+    }).join('')+'</div>';
+  }).join('');
+})();
 
 /* ================= word by word light ================= */
 var paras=[].slice.call(document.querySelectorAll('.lp')).map(function(p){return{el:p,w:[].slice.call(p.querySelectorAll('.w')),n:0}});
@@ -641,7 +663,7 @@ var lb=$('#lb'),li=0,lbimg=$('#lbimg'),lbcap=$('#lbcap');
 function show(i){li=(i+ORDER.length)%ORDER.length;var id=ORDER[li];lbimg.src=P(id);lbimg.alt=CAP[id];lbcap.textContent=CAP[id]}
 function openLb(i){show(i);lb.classList.add('open');document.body.classList.add('locked')}
 function closeLb(){lb.classList.remove('open');document.body.classList.remove('locked')}
-$('#mason').addEventListener('click',function(e){var f=e.target.closest('figure');if(f)openLb(+f.dataset.i)});
+$('#lt').addEventListener('click',function(e){var f=e.target.closest('figure');if(f)openLb(+f.dataset.i)});
 lb.querySelector('.x').addEventListener('click',closeLb);
 lb.querySelector('.pv').addEventListener('click',function(){show(li-1)});
 lb.querySelector('.nx').addEventListener('click',function(){show(li+1)});
