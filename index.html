@@ -245,6 +245,35 @@ footer{padding-block:2rem 3rem;text-align:center;color:var(--dim);font-size:.9re
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.filmgo{text-align:center;padding:5rem 0 3rem}
+.filmgo .big{display:inline-flex;align-items:center;gap:.8rem;margin-top:1.8rem;padding:1.05rem 2.2rem;border:1px solid var(--gold);border-radius:99px;background:linear-gradient(180deg,rgba(220,178,126,.18),rgba(142,31,59,.22));color:var(--glow);font:italic 400 1.25rem var(--display);letter-spacing:.02em;cursor:pointer;box-shadow:0 0 40px rgba(236,147,164,.18)}
+.filmgo .big svg{width:20px;height:20px;fill:var(--rose)}
+.filmgo p{max-width:30ch;margin:1rem auto 0;color:var(--dim);font-style:italic}
+#film{position:fixed;inset:0;z-index:90;background:#07020a;opacity:0;pointer-events:none;transition:opacity .9s}
+#film.open{opacity:1;pointer-events:auto}
+#film .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;overflow:hidden}
+#film .layer.on{opacity:1}
+#film .bg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(34px) brightness(.55) saturate(1.2)}
+#film .fg{position:absolute;inset:7% 5% 24%;display:grid;place-items:center}
+#film .fg img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 20px 80px rgba(0,0,0,.6);animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1) translateY(0)}to{transform:scale(1.07) translateY(-1.5%)}}
+#film .cap{position:absolute;left:0;right:0;bottom:9%;padding:0 8%;text-align:center;color:var(--ink);font:italic 400 clamp(1.3rem,5vw,2rem)/1.35 var(--display);text-shadow:0 2px 24px #000;z-index:1}
+#film .cap span{opacity:0;display:inline-block;transform:translateY(8px);transition:opacity .9s,transform .9s}
+#film .cap span.on{opacity:1;transform:none}
+#film .bars{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;right:60px;display:flex;gap:3px;z-index:3}
+#film .bars i{flex:1;height:2px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
+#film .bars i b{display:block;height:100%;width:0;background:var(--glow)}
+#film .bars i.done b{width:100%}
+#film .x{position:absolute;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:4;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:1.8rem;cursor:pointer}
+#film .tap{position:absolute;top:0;bottom:0;width:35%;z-index:2;background:none;border:0}
+#film .tap.l{left:0}#film .tap.r{right:0;width:65%}
+#film .endcard{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;gap:1.1rem;padding:2rem;background:radial-gradient(circle at 50% 40%,#3a0f24,#07020a 70%);opacity:0;pointer-events:none;transition:opacity 1.6s}
+#film .endcard.on{opacity:1;pointer-events:auto}
+#film .endcard h3{font:italic 400 clamp(2rem,8vw,3.4rem)/1.15 var(--display);color:var(--glow);margin:0}
+#film .endcard p{font:400 clamp(1.1rem,4vw,1.4rem)/1.6 var(--body);color:var(--ink);margin:0}
+#film .endcard button{justify-self:center;margin-top:.8rem;padding:.8rem 1.8rem;border:1px solid var(--gold);border-radius:99px;background:none;color:var(--gold);font:inherit;letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;cursor:pointer}
+.reduce #film .fg img{animation:none}
 </style>
 
 <div class="glow" aria-hidden="true"></div>
@@ -321,6 +350,14 @@ footer{padding-block:2rem 3rem;text-align:center;color:var(--dim);font-size:.9re
     </div>
   </section>
 
+  <!-- film -->
+  <section class="filmgo wrap">
+    <span class="label">One more thing</span>
+    <h2>Our story, as a film</h2>
+    <p>Every frame, one last time. Headphones on.</p>
+    <button class="big" id="filmgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play our story</button>
+  </section>
+
   <!-- gallery -->
   <section class="gal">
     <div class="wide">
@@ -355,6 +392,14 @@ footer{padding-block:2rem 3rem;text-align:center;color:var(--dim);font-size:.9re
   <footer>Made by hand for Bebuski. Thank you for 198 days.</footer>
 </main>
 
+<div id="film" role="dialog" aria-modal="true" aria-label="Our story">
+  <div class="layer" id="fa"></div><div class="layer" id="fb"></div>
+  <div class="cap" id="fcap" aria-live="polite"></div>
+  <div class="bars" id="fbars"></div>
+  <button class="tap l" id="fprev" aria-label="Previous"></button><button class="tap r" id="fnext" aria-label="Next"></button>
+  <button class="x" id="fx" aria-label="Close">&times;</button>
+  <div class="endcard" id="fend"><h3>Thank you, Bebuski</h3><p>For every frame, every laugh,<br>and every day.</p><span class="hand" style="font-size:2.2rem">Goodbye, with love.</span><button id="fdone">Close</button></div>
+</div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button class="x" aria-label="Close">&times;</button>
   <button class="pv" aria-label="Previous photo">&#8249;</button>
@@ -373,7 +418,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({'&':'&amp
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 /* ================= content ================= */
-var CAP={"p01": "you, even tired, were a beautiful sight", "p02": "my favorite place was beside you", "p03": "I will always remember your laugh", "p04": "this face gave me so much peace", "p05": "a moment I will keep forever", "p06": "my Bebuski", "p07": "you made ordinary days sweet", "p08": "four little frames, and I am glad we took them", "p09": "every table was better with you across it", "p10": "you made me stronger than I knew I could be", "p11": "we were so silly, and I loved it", "p12": "even at the gym, you were my favorite person", "p13": "to me, you were a blessing", "p14": "the whole city lit up with you in it", "p15": "walking beside you was my favorite path", "p16": "you were sunshine on the longest days", "p17": "I could watch you eat noodles all day", "p18": "any road felt like home with you", "p19": "you make everything bloom", "p20": "dressed up, and you still took my breath", "p21": "just us, and I was happy", "p22": "your pout, I will miss it", "p23": "ordinary days, golden because of you", "p24": "a moment I was grateful for", "p25": "you taught me to dance through life", "p26": "silly faces and a real love", "p27": "you were my favorite view", "p28": "movie night, but I watched you", "p29": "your face, and how it made my heart jump", "p30": "four little frames I will keep", "p31": "a golden afternoon with you", "p32": "my favorite person in my favorite light", "p33": "held, in the middle of an ordinary day", "p34": "a rose, a day I remember", "p35": "I could look at this face forever", "p36": "your joy was my favorite gift", "p37": "working so hard, and I am proud of you", "p38": "peeking out at me, and I smile remembering", "p39": "you lit up even the cloudiest day", "p40": "even in the dark, you glowed", "p41": "I would find you in any crowd", "p45": "the night of the lights, and we stayed warm together", "p46": "snow, one blanket, and the two of us", "p47": "walking through light, with you beside me", "p48": "you looked up at me, and I felt at home", "p49": "sunny drives, my favorite kind", "p52": "you, and the ice cream runs I loved", "p53": "even through the glass, the light found you", "p43": "a strip of us, laughing, that I will always keep", "p42": "cozy, silly, and a day I treasure"};
+var CAP={"p01": "you, even tired, were a beautiful sight", "p02": "my favorite place was beside you", "p03": "I will always remember your laugh", "p04": "this face gave me so much peace", "p05": "a moment I will keep forever", "p06": "my Bebuski", "p07": "you made ordinary days sweet", "p08": "four little frames, and I am glad we took them", "p09": "every table was better with you across it", "p10": "you made me stronger than I knew I could be", "p11": "we were so silly, and I loved it", "p12": "even at the gym, you were my favorite person", "p13": "to me, you were a blessing", "p14": "the whole city lit up with you in it", "p15": "walking beside you was my favorite path", "p16": "you were sunshine on the longest days", "p17": "I could watch you eat noodles all day", "p18": "any road felt like home with you", "p19": "you make everything bloom", "p20": "dressed up, and you still took my breath", "p21": "just us, and I was happy", "p22": "your pout, I will miss it", "p23": "ordinary days, golden because of you", "p24": "a moment I was grateful for", "p25": "you taught me to dance through life", "p26": "silly faces and a real love", "p27": "you were my favorite view", "p28": "movie night, but I watched you", "p29": "your face, and how it made my heart jump", "p30": "four little frames I will keep", "p31": "a golden afternoon with you", "p32": "my favorite person in my favorite light", "p33": "held, in the middle of an ordinary day", "p34": "a rose, a day I remember", "p35": "I could look at this face forever", "p36": "your joy was my favorite gift", "p37": "working so hard, and I am proud of you", "p38": "peeking out at me, and I smile remembering", "p39": "you lit up even the cloudiest day", "p40": "even in the dark, you glowed", "p41": "I would find you in any crowd", "p45": "the night of the lights, and we stayed warm together", "p46": "snow, one blanket, and the two of us", "p47": "walking through light, with you beside me", "p48": "you looked up at me, and I felt at home", "p49": "sunny drives, my favorite kind", "p52": "you, and the ice cream runs I loved", "p53": "even through the glass, the light found you", "p54": "even through a screen at 1 a.m., you were my favorite person to see", "p55": "a hug in a gym mirror, one I will remember", "p56": "mirror selfies and your silly faces", "p57": "a whispered secret, and that smile I will never forget", "p58": "an autumn walk, arm in arm", "p59": "a pumpkin, a cold night, and you beside me", "p60": "your head on my shoulder, my favorite place to be", "p43": "a strip of us, laughing, that I will always keep", "p42": "cozy, silly, and a day I treasure"};
 function P(id){return 'media/'+id+'.jpg'}
 var LETTER=[{"t": "stamp"}, {"t": "salute", "x": "Bebuski,"}, {"t": "p", "x": "It is late, the house is quiet, and I am writing this with a heavy heart and a full one at the same time. Heavy because of how this ended. Full because of everything you gave me. I did not want to leave without saying thank you."}, {"t": "ph", "side": "r", "r": -2.5, "i": [["p05", "a moment I will keep forever"]]}, {"t": "p", "x": "Thank you for 198 days. You started as Mabel, bright and playful and impossible to ignore. Then you let me become your Baymax, and I never took that lightly. You made me laugh until it hurt, you taught me patience, and you showed me what it feels like to be someone’s safe place. I am better because you were in my life."}, {"t": "pair", "i": [["p22", "your pout, I will miss it", -3], ["p26", "silly faces and a real love", 2.5]]}, {"t": "p", "x": "I will miss the small things most. Your yapping. The way you got stubborn and I pretended to be mad but never was. The matcha dates, the photo booth strips I will never throw away, the drives with our song playing, and the quiet when we did not need to say anything. Those were never small to me. They were everything."}, {"t": "ph", "side": "l", "r": 2, "i": [["p10", "you made me stronger than I knew I could be"]]}, {"t": "p", "x": "You told me you came to feel that I did not love you. I will not argue with how you felt, because a feeling is real even when it hurts. But I need you to hear this from me, plainly: I did love you. I loved you in the small things, in every ordinary day, and in the moments when I did not know how to show it.", "heart": "I did love you."}, {"t": "p", "x": "And you were right about something. When you needed me to give more, to protect you, to be the one standing in front of you, I did not do it well enough. That is mine to carry. Love is not only what you feel. It is what you do, and you deserved more of the doing. I am sorry, Bebuski. I am not saying it to change your mind. I am saying it because you deserved to hear it.", "heart": "you deserved more of the doing"}, {"t": "pair", "i": [["p15", "walking beside you was my favorite path", 2], ["p16", "you were sunshine on the longest days", -2.5]]}, {"t": "p", "x": "If you ever wonder whether it was real, please know that it was. Every laugh, every hug, every goodnight was real. Nothing that happened after can erase that."}, {"t": "ph", "side": "r", "r": -2, "i": [["p27", "you were my favorite view"]]}, {"t": "p", "x": "I hope you are gentle with yourself. I hope you cry when you need to, and then laugh again, the big loud kind, the one I loved. You deserve to be loved the way you love other people: fully, and without ever having to ask.", "heart": "You deserve to be loved"}, {"t": "pair", "i": [["p37", "working so hard, and I am proud of you", -2], ["p34", "a rose, a day I remember", 2.5]]}, {"t": "p", "x": "You were one of the sweetest blessings God ever placed in my life. I will pray that He guards your heart, lights your way, and surrounds you with people who see how special you are."}, {"t": "p", "x": "I will not beg you, and I will not chase you. You deserve a choice that is made freely, never one made out of guilt. But I will not pretend my love switched off, because it did not. If one day you look back and miss the quiet, the matcha, the laughing over nothing, just know that I was real, and I was grateful, and I was trying to become the man you deserved.", "heart": "I was real, and I was grateful"}, {"t": "p", "x": "Thank you for being my Mabel, my Bebuski, my favorite person. Take care of yourself, always.", "heart": "Thank you for being my Mabel"}, {"t": "sign"}];
 /* ================= render letter / notes / gallery ================= */
@@ -393,7 +438,7 @@ LETTER.forEach(function(b){
 });
 L.innerHTML=html;
 
-var ORDER=['p43','p45','p46','p47','p48','p49','p52','p53','p05','p02','p08','p07','p13','p09','p11','p03','p10','p15','p16','p14','p17','p12','p28','p24','p21','p25','p27','p23','p19','p18','p20','p22','p26','p04','p01','p06','p30','p33','p34','p36','p29','p31','p32','p35','p37','p38','p39','p40','p41','p42'];
+var ORDER=['p43','p60','p58','p59','p57','p56','p55','p54','p45','p46','p47','p48','p49','p52','p53','p05','p02','p08','p07','p13','p09','p11','p03','p10','p15','p16','p14','p17','p12','p28','p24','p21','p25','p27','p23','p19','p18','p20','p22','p26','p04','p01','p06','p30','p33','p34','p36','p29','p31','p32','p35','p37','p38','p39','p40','p41','p42'];
 var ROT=[-1.6,1.2,-.8,1.8,-1.2,.9,-1.9,1.4];
 $('#mason').innerHTML=ORDER.map(function(id,i){return '<figure data-i="'+i+'" style="--r:'+ROT[i%ROT.length]+'deg"><img src="'+P(id)+'" alt="'+esc(CAP[id])+'" loading="lazy"><figcaption>'+esc(CAP[id])+'</figcaption></figure>'}).join('');
 
@@ -605,6 +650,37 @@ addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;
 var tx=null;lb.addEventListener('pointerdown',function(e){tx=e.clientX});
 lb.addEventListener('pointerup',function(e){if(tx===null)return;var d=e.clientX-tx;tx=null;if(Math.abs(d)>60)show(li+(d<0?1:-1))});
 
+
+/* ================= our story film ================= */
+(function(){
+  var SEQ=['p43','p60','p58','p59','p57','p56','p45','p46','p47','p48','p49','p05','p02','p03','p15','p16','p27','p13','p55','p54','p52','p06'];
+  var film=$('#film'),A=$('#fa'),B=$('#fb'),cap=$('#fcap'),bars=$('#fbars'),end=$('#fend');
+  var cur=-1,front=A,timer=0,SLIDE=RM?5500:6800;
+  bars.innerHTML=SEQ.map(function(){return '<i><b></b></i>'}).join('');
+  function layer(L,id){L.innerHTML='<div class="bg" style="background-image:url('+P(id)+')"></div><div class="fg"><img src="'+P(id)+'" alt="'+esc(CAP[id]||'')+'"></div>'}
+  function words(t){cap.innerHTML=t.split(' ').map(function(w){return '<span>'+esc(w)+'&nbsp;</span>'}).join('');var sp=cap.querySelectorAll('span');sp.forEach(function(s,i){setTimeout(function(){s.classList.add('on')},500+i*(RM?0:170))})}
+  function go(i){
+    clearTimeout(timer);
+    if(i<0)i=0;
+    if(i>=SEQ.length){bars.querySelectorAll('i').forEach(function(x){x.classList.add('done')});cap.innerHTML='';end.classList.add('on');return}
+    end.classList.remove('on');
+    var next=front===A?B:A;layer(next,SEQ[i]);
+    void next.offsetWidth;next.classList.add('on');front.classList.remove('on');front=next;cur=i;
+    words(CAP[SEQ[i]]||'');
+    var bs=bars.querySelectorAll('i');
+    bs.forEach(function(x,k){x.classList.toggle('done',k<i);var b=x.firstChild;b.style.transition='none';b.style.width=k<i?'100%':'0';});
+    var cb=bs[i].firstChild;void cb.offsetWidth;cb.style.transition='width '+SLIDE+'ms linear';cb.style.width='100%';
+    timer=setTimeout(function(){go(i+1)},SLIDE);
+    var pre=new Image();if(SEQ[i+1])pre.src=P(SEQ[i+1]);
+  }
+  function openF(){film.classList.add('open');document.body.classList.add('locked');go(0)}
+  function closeF(){clearTimeout(timer);film.classList.remove('open');end.classList.remove('on');A.classList.remove('on');B.classList.remove('on');document.body.classList.remove('locked')}
+  $('#filmgo').addEventListener('click',openF);
+  $('#fx').addEventListener('click',closeF);$('#fdone').addEventListener('click',closeF);
+  $('#fnext').addEventListener('click',function(){go(cur+1)});
+  $('#fprev').addEventListener('click',function(){go(cur-1)});
+  addEventListener('keydown',function(e){if(!film.classList.contains('open'))return;if(e.key==='Escape')closeF();if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+})();
 /* ================= hold to promise ================= */
 var hold=$('#hold'),prog=$('#prog'),C=377,HOLD_MS=2600,t0=0,raf=0,val=0,finished=false,releasing=0;
 function setP(v){val=v;prog.style.strokeDashoffset=String(C*(1-v))}
